@@ -252,7 +252,13 @@ extern "C" const GrGLInterface* C_GrGLInterfaces_MakeMac() {
 #include "include/gpu/ganesh/gl/win/GrGLMakeWinInterface.h"
 
 extern "C" const GrGLInterface* C_GrGLInterfaces_MakeWin() {
+#if defined(SK_WINUWP)
+    // skia_enable_winuwp builds leave out the WGL interface (no opengl32 on UWP / Xbox);
+    // GL there comes from EGL (ANGLE) via GrGLMakeAssembledInterface.
+    return nullptr;
+#else
     return GrGLInterfaces::MakeWin().release();
+#endif
 }
 
 #endif
