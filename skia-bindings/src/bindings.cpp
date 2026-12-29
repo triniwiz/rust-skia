@@ -2183,7 +2183,7 @@ extern "C" SkTypeface* C_SkFontMgr_legacyMakeTypeface(const SkFontMgr* self, con
 #include "include/ports/SkTypeface_win.h"
 #endif
 
-#if defined(SK_BUILD_FOR_ANDROID) && defined(SK_FONTMGR_ANDROID_AVAILABLE)
+#if defined(SK_FONTMGR_ANDROID_AVAILABLE)
 #include "include/ports/SkFontMgr_android.h"
 #include "include/ports/SkFontScanner_FreeType.h"
 #endif
@@ -2241,6 +2241,18 @@ extern "C" SkFontMgr* C_SkFontMgr_NewSystem() {
 
 extern "C" SkFontMgr* C_SkFontMgr_RefEmpty() {
     return SkFontMgr::RefEmpty().release();
+}
+
+extern "C" SkFontMgr* C_SkFontMgr_NewCustomAndroid(const char* basePath, const char* fontsXml) {
+#if defined(SK_FONTMGR_ANDROID_AVAILABLE) && defined(SK_TYPEFACE_FACTORY_FREETYPE)
+    SkFontMgr_Android_CustomFonts custom = {};
+    custom.fSystemFontUse = SkFontMgr_Android_CustomFonts::kOnlyCustom;
+    custom.fBasePath = basePath;
+    custom.fFontsXml = fontsXml;
+    return SkFontMgr_New_Android(&custom, SkFontScanner_Make_FreeType()).release();
+#else
+    return nullptr;
+#endif
 }
 
 extern "C" SkFontMgr* C_SkFontMgr_NewCustomEmpty() {

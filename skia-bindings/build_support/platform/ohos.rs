@@ -7,7 +7,7 @@ pub struct OpenHarmony;
 /// For OpenHarmony, we recommend using API12 as the minimum API level
 impl PlatformDetails for OpenHarmony {
     fn uses_freetype(&self) -> bool {
-        false
+        true
     }
 
     fn gn_args(&self, config: &BuildConfiguration, builder: &mut GnArgsBuilder) {
@@ -22,9 +22,11 @@ impl PlatformDetails for OpenHarmony {
         builder.arg("skia_use_fontconfig", no());
         builder.arg("skia_use_dng_sdk", no());
         builder.arg("skia_enable_tools", no());
-        builder.arg("skia_use_system_freetype2", no());
         builder.arg("skia_use_system_libwebp", no());
         builder.arg("skia_use_system_libpng", no());
+
+        // The host's `ar` may not read response files or ELF objects (macOS).
+        builder.arg("ar", quote(&format!("{}/llvm/bin/llvm-ar", ndk())));
 
         builder.target_os_and_default_cpu(&config.target.system);
 
@@ -43,6 +45,16 @@ impl PlatformDetails for OpenHarmony {
             .iter()
             .map(|l| l.to_string())
             .collect()
+    }
+
+    fn filter_platform_features(
+        &self,
+        _use_system_libraries: bool,
+        mut features: Features,
+    ) -> Features {
+        // The SDK has no FreeType to link against.
+        features.set(feature::EMBED_FREETYPE, true);
+        features
     }
 }
 
