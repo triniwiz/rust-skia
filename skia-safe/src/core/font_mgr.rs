@@ -173,6 +173,22 @@ impl FontMgr {
         FontMgr::from_ptr(unsafe { sb::C_SkFontMgr_NewCustomEmpty() })
     }
 
+    /// Fonts described by an Android `fonts.xml`, whose relative file names are resolved against
+    /// `base_path` (ending in `/`). Provides fallback by character on systems without one of
+    /// their own that Skia supports, e.g. OpenHarmony.
+    ///
+    /// Returns `None` where Skia is built without its Android font manager.
+    pub fn custom_android(
+        base_path: impl AsRef<str>,
+        fonts_xml_path: impl AsRef<str>,
+    ) -> Option<Self> {
+        let base_path = CString::new(base_path.as_ref()).ok()?;
+        let fonts_xml_path = CString::new(fonts_xml_path.as_ref()).ok()?;
+        FontMgr::from_ptr(unsafe {
+            sb::C_SkFontMgr_NewCustomAndroid(base_path.as_ptr(), fonts_xml_path.as_ptr())
+        })
+    }
+
     pub fn count_families(&self) -> usize {
         unsafe { self.native().countFamilies().try_into().unwrap() }
     }
